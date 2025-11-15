@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Safe Space | AI Companion</title>
+    <!-- 
+      This single file contains all HTML, CSS, and JavaScript.
+      The design is mobile-first and WCAG AA compliant.
+    -->
+    <style>
+        /*------------------------------------*\
+         :CSS - Emotion-Aware Interface
+        \*------------------------------------*/
+
+        :root {
+            /* Color Palette */
+            --color-primary: #6B9EE5; /* Calming Blue */
+            --color-secondary: #7FB069; /* Supportive Green */
+            --color-bg-light: #F5F5F5; /* Soft Off-white */
+            --color-bg-white: #FFFFFF;
+            --color-text: #333333;
+            --color-text-light: #555555;
+            
+            /* Emotion-based Backgrounds */
+            --color-bg-default: #F5F5F5;
+            /* Updated to match server dominantEmotion keys */
+            --color-bg-sadness: #EAF0F9;      /* Lighter blue */
+            --color-bg-anxiety: #FFF9E6; /* Pale yellow */
+            --color-bg-joy: #E8F5E9;   /* Lighter green */
+            --color-bg-anger: #FFF0F0;   /* Pale red */
+            --color-bg-stress: #FFF9E6; /* Pale yellow */
+            --color-bg-loneliness: #EAF0F9; /* Lighter blue */
+
+            /* UI Elements */
+            --border-radius-lg: 16px;
+            --border-radius-md: 12px;
+            --border-radius-sm: 8px;
+            --border-radius-pill: 50px;
+            --shadow-soft: 0 4px 15px rgba(0, 0, 0, 0.07);
+            --shadow-focus: 0 0 0 3px rgba(127, 176, 105, 0.6); /* Supportive Green focus */
+            
+            /* Transitions */
+            --transition-smooth: all 0.3s ease-in-out;
+            --transition-bg: background-color 1.2s ease-in-out;
+        }
+
+        /* --- Global & Accessibility --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            font-size: 100%; /* 16px */
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            background-color: var(--color-bg-default);
+            color: var(--color-text);
+            transition: var(--transition-bg);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Visually hidden class for screen readers */
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Skip link for keyboard navigation */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--color-secondary);
+            color: white;
+            padding: 8px;
+            z-index: 100;
+            transition: top 0.3s;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        /* --- Typography Scale --- */
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 600;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+
+        h1 { font-size: clamp(2rem, 5vw, 2.75rem); } /* Responsive H1 */
+        h2 { font-size: clamp(1.5rem, 4vw, 2rem); }
+        h3 { font-size: 1.25rem; }
+        p { font-size: 1rem; margin-bottom: 1rem; }
+        a { color: var(--color-primary); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        /* --- Layout --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        /* Desktop layout */
+        @media (min-width: 992px) {
+            .main-layout {
+                /* Sidebar is 1/4, main content is 3/4 */
+                grid-template-columns: 3fr 1fr;
+            }
+        }
+
+        /* --- Hero Section --- */
+        .hero-section {
+            background-image: linear-gradient(to right, rgba(107, 158, 229, 0.8), rgba(127, 176, 105, 0.7)), 
+                              url(https://placehold.co/1600x600/F5F5F5/F5F5F5?text=+);
+            background-size: cover;
+            background-position: center;
+            color: var(--color-bg-white);
+            padding: 4rem 1.5rem;
+            text-align: center;
+            border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg);
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Card Styling --- */
+        .card {
+            background: var(--color-bg-white);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-soft);
+            padding: 1.5rem;
+            animation: fadeInUp 0.5s ease-out forwards;
+            opacity: 0;
+        }
+
+        /* Staggered fade-in for cards */
+        .card:nth-of-type(1) { animation-delay: 0.2s; }
+        .card:nth-of-type(2) { animation-delay: 0.4s; }
+        .sidebar { animation-delay: 0.6s; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Emotion Check-in Form --- */
+        #emotion-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        #emotion-text {
+            width: 100%;
+            min-height: 120px;
+            padding: 1rem;
+            font-size: 1rem;
+            font-family: inherit;
+            border: 2px solid #E0E0E0;
+            border-radius: var(--border-radius-sm);
+            resize: vertical;
+            transition: var(--transition-smooth);
+        }
+
+        #emotion-text:focus,
+        #emotion-text:focus-visible {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(107, 158, 229, 0.4);
+            outline: none;
+        }
+
+        /* --- ✨ AI Tools Buttons (NEW) --- */
+        .ai-tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: -0.5rem; /* Tucks it nicely under the textarea */
+        }
+
+        .ai-tool-btn {
+            padding: 0.6rem 1.2rem;
+            border: 2px solid var(--color-secondary);
+            border-radius: var(--border-radius-pill);
+            background-color: transparent;
+            color: var(--color-secondary);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .ai-tool-btn:hover:not(:disabled) {
+            background-color: #E8F5E9; /* Light green */
+            transform: translateY(-2px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .ai-tool-btn:disabled {
+            border-color: #E0E0E0;
+            color: #AAA;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .ai-tool-btn:focus-visible {
+            outline: none;
+            box-shadow: var(--shadow-focus);
+            border-color: var(--color-secondary);
+        }
+
+
+        .mood-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .mood-selector input[type="radio"] + label {
+            padding: 0.6rem 1.2rem;
+            border: 2px solid #E0E0E0;
+            border-radius: var(--border-radius-pill);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            font-weight: 500;
+        }
+
+        /* Supportive focus state */
+        .mood-selector input[type="radio"]:focus-visible + label {
+            outline: none;
+            box-shadow: var(--shadow-focus);
+            border-color: var(--color-secondary);
+        }
+
+        .mood-selector input[type="radio"]:checked + label {
+            background-color: var(--color-primary);
+            border-color: var(--color-primary);
+            color: var(--color-bg-white);
+        }
+        
+        /* Mood-specific checked states */
+        #mood-happy:checked + label { background-color: var(--color-secondary); border-color: var(--color-secondary); }
+        #mood-sad:checked + label { background-color: #6B9EE5; border-color: #6B9EE5; }
+        #mood-anxious:checked + label { background-color: #E6A23C; border-color: #E6A23C; }
+        #mood-angry:checked + label { background-color: #F56C6C; border-color: #F56C6C; }
+
+        /* --- AI Response Area --- */
+        #ai-response {
+            min-height: 150px;
+        }
+
+        #ai-text-display {
+            font-size: 1.1rem;
+            color: var(--color-text-light);
+            line-height: 1.7;
+        }
+
+        /* Styling for the new article response */
+        #ai-text-display .article-response {
+            background-color: var(--color-bg-light);
+            border-radius: var(--border-radius-sm);
+            padding: 1rem;
+            border-left: 4px solid var(--color-primary);
+        }
+        #ai-text-display .article-response strong {
+            display: block;
+            font-size: 1.1rem;
+            color: var(--color-primary);
+            margin-bottom: 0.25rem;
+        }
+        #ai-text-display .article-response p {
+            margin-bottom: 0.75rem;
+        }
+        #ai-text-display .article-response a {
+            font-weight: 600;
+        }
+
+
+        /* Typing animation */
+        .typing-indicator {
+            display: none; /* Hidden by default */
+            padding-top: 10px;
+        }
+
+        .typing-indicator span {
+            width: 10px;
+            height: 10px;
+            margin: 0 2px;
+            background-color: var(--color-primary);
+            border-radius: 50%;
+            display: inline-block;
+            animation: typing-bounce 1.4s infinite both;
+        }
+
+        .typing-indicator span:nth-child(1) { animation-delay: 0s; }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing-bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+
+        /* --- Resources Sidebar --- */
+        .sidebar {
+            background: var(--color-bg-white);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-soft);
+            padding: 1.5rem;
+            /* Sticky sidebar on desktop */
+            position: sticky;
+            top: 1.5rem;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .sidebar ul li a {
+            display: block;
+            padding: 0.85rem 1.25rem;
+            border-radius: var(--border-radius-sm);
+            background: var(--color-bg-light);
+            color: var(--color-text-light);
+            font-weight: 500;
+            transition: var(--transition-smooth);
+            border-left: 4px solid transparent;
+        }
+
+        .sidebar ul li a:hover,
+        .sidebar ul li a:focus-visible {
+            background: #E8F5E9; /* Light green hover */
+            color: var(--color-secondary);
+            transform: translateX(5px);
+            outline: none;
+            border-left-color: var(--color-secondary);
+        }
+
+        /* Breathing-like pulse animation */
+        .sidebar ul li:first-child a {
+            animation: breathing-pulse 3s infinite ease-in-out;
+        }
+        
+        @keyframes breathing-pulse {
+            0%   { box-shadow: 0 0 3px rgba(127, 176, 105, 0.2); }
+            50%  { box-shadow: 0 0 12px rgba(127, 176, 105, 0.7); }
+            100% { box-shadow: 0 0 3px rgba(127, 176, 105, 0.2); }
+        }
+
+        /* --- Footer --- */
+        .site-footer {
+            text-align: center;
+            padding: 2rem 1.5rem;
+            margin-top: 2rem;
+            color: #888;
+            font-size: 0.9rem;
+            border-top: 1px solid #EEE;
+        }
+
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- 
+      Semantic <header> for the hero section.
+      role="banner" is a landmark for accessibility.
+    -->
+    <header class="hero-section" role="banner">
+        <div class="container">
+            <h1>It's okay to not be okay.</h1>
+            <p>Share what's on your mind. Your AI companion is here to listen, judgment-free.</p>
+        </div>
+    </header>
+
+    <div class="container main-layout">
+        <!-- 
+          Semantic <main> element for the primary content.
+          id="main-content" is the target for the skip link.
+        -->
+        <main id="main-content">
+            
+            <!-- Check-in Form Section -->
+            <section id="check-in" class="card" aria-labelledby="check-in-heading">
+                <h2 id="check-in-heading">How are you feeling right now?</h2>
+                <form id="emotion-form">
+                    <fieldset>
+                        <legend class="visually-hidden">Share your thoughts and select your mood</legend>
+                        
+                        <div>
+                            <label for="emotion-text">Share your thoughts (your entry is private):</label>
+                            <textarea id="emotion-text" 
+                                      rows="5" 
+                                      placeholder="It's a safe space... (e.g., 'I'm feeling really stressed about work' or 'I had a great day today!')"></textarea>
+                        </div>
+                        
+                        <!-- ✨ NEW AI Tools -->
+                        <div class="ai-tools" id="ai-tools">
+                            <button type="button" id="reframe-btn" class="ai-tool-btn" disabled>✨ Help Me Reframe This</button>
+                            <button type="button" id="article-btn" class="ai-tool-btn" disabled>✨ Find a Helpful Article</button>
+                        </div>
+
+                        <div>
+                            <p id="mood-legend">Select your primary mood:</p>
+                            <div class="mood-selector" role="radiogroup" aria-labelledby="mood-legend">
+                                <!-- 
+                                  Inputs are visually hidden, labels are styled as buttons.
+                                  This is an accessible and touch-friendly pattern.
+                                -->
+                                <input type="radio" name="mood" id="mood-happy" value="happy" class="visually-hidden">
+                                <label for="mood-happy">😄 Happy</label>
+
+                                <input type="radio" name="mood" id="mood-sad" value="sad" class="visually-hidden">
+                                <label for="mood-sad">😢 Sad</label>
+
+                                <input type="radio" name="mood" id="mood-anxious" value="anxious" class="visually-hidden">
+                                <label for="mood-anxious">😰 Anxious</label>
+
+                                <input type="radio" name="mood" id="mood-angry" value="angry" class="visually-hidden">
+                                <label for="mood-angry">😠 Angry</label>
+                            </div>
+                        </div>
+                    </fieldset>
+                </form>
+            </section>
+
+            <!-- AI Response Section -->
+            <section id="ai-response" class="card" aria-labelledby="ai-response-heading" aria-live="polite">
+                <h2 id="ai-response-heading">Your AI Companion</h2>
+                <!-- This paragraph will be populated by the typing animation -->
+                <p id="ai-text-display">I'm ready to listen whenever you are.</p>
+                
+                <!-- The typing indicator, hidden by default -->
+                <div class="typing-indicator" id="typing-indicator" role="status" aria-label="AI is typing">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </section>
+        </main>
+
+        <!-- 
+          Semantic <aside> for complementary content (sidebar).
+          role="complementary" is another accessibility landmark.
+        -->
+        <aside class="sidebar" role="complementary">
+            <h3>Supportive Resources</h3>
+            <nav aria-label="Supportive Resources">
+                <ul>
+                    <li><a href="#breathing">Guided Breathing Exercise</a></li>
+                    <li><a href="#articles">Supportive Articles</a></li>
+                    <li><a href="#hotlines">Community & Hotlines</a></li>
+                    <li><a href="#patterns">See Your Mood Patterns</a></li>
+                </ul>
+            </nav>
+        </aside>
+    </div>
+
+    <!-- Semantic <footer> -->
+    <footer class="site-footer" role="contentinfo">
+        <p>Disclaimer: This AI is for emotional support and not a substitute for professional medical advice, diagnosis, or treatment.</p>
+        <p>&copy; 2025 Your Safe Space. All rights reserved.</p>
+    </footer>
+
+    <script>
+        /*------------------------------------*\
+         :JavaScript - Interactive AI (✨ Gemini-Powered)
+        \*------------------------------------*/
+        
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- 1. DOM Element Selection ---
+            const emotionTextarea = document.getElementById('emotion-text');
+            const aiResponseDisplay = document.getElementById('ai-text-display');
+            const typingIndicator = document.getElementById('typing-indicator');
+            const moodRadios = document.querySelectorAll('input[name="mood"]');
+            const body = document.body;
+            // ✨ New Buttons
+            const reframeBtn = document.getElementById('reframe-btn');
+            const articleBtn = document.getElementById('article-btn');
+
+            // Add a new container for suggestions
+            const suggestionsContainer = document.createElement('div');
+            suggestionsContainer.id = 'suggestions-container';
+            suggestionsContainer.className = 'suggestions-container';
+            const aiResponseSection = document.getElementById('ai-response');
+            aiResponseSection.appendChild(suggestionsContainer);
+
+
+            // --- 2. State & Configuration ---
+            
+            // ✨ REMOVED: const API_BASE_URL = 'http://localhost:3001/api';
+            
+
+            // ✨ NEW: AI endpoint config
+            // We will call a server-side Netlify function at /.netlify/functions/ai when deployed.
+            // For local testing (file:// or localhost) we keep a DEV_MOCK to avoid external calls.
+            const apiKey = ""; // kept for backward-compat; do NOT place secrets in frontend
+            const AI_ENDPOINT = '/.netlify/functions/ai';
+            // DEV_MOCK active only for file:// to make testing straightforward when opening file directly.
+            // When running on localhost (for example `netlify dev`) we'll call the function at AI_ENDPOINT.
+            const DEV_MOCK = (location.protocol === 'file:');
+
+            let typingTimer;
+            const TYPE_DELAY = 1500;
+            const AI_THINK_TIME = 200; // Shorter, as server does the "thinking"
+            const CHAR_TYPE_SPEED = 30;
+            let isAiResponding = false;
+            
+            // Conversation history
+            let conversationHistory = JSON.parse(localStorage.getItem('conversationHistory')) || [];
+            
+            // ✨ NEW: (from server.js)
+            const emotionPatterns = JSON.parse(localStorage.getItem('emotionPatterns')) || {};
+
+
+            // Get or create a unique user ID
+            let userId = localStorage.getItem('emotionSupportUserId');
+            if (!userId) {
+                userId = crypto.randomUUID();
+                localStorage.setItem('emotionSupportUserId', userId);
+            }
+
+            // Color map for background visualization
+            const emotionBgColors = {
+                default: 'var(--color-bg-default)',
+                sadness: 'var(--color-bg-sadness)',
+                anxiety: 'var(--color-bg-anxiety)',
+                joy: 'var(--color-bg-joy)',
+                anger: 'var(--color-bg-anger)',
+                stress: 'var(--color-bg-stress)',
+                loneliness: 'var(--color-bg-loneliness)',
+            };
+
+            // Local Storage key
+            const EMOTION_LOG_KEY = 'emotionLog'; // Kept from original
+
+            // --- 3. Event Listeners ---
+
+            emotionTextarea.addEventListener('input', () => {
+                if (isAiResponding) return;
+                
+                clearTimeout(typingTimer);
+                suggestionsContainer.innerHTML = ''; // Clear old suggestions
+
+                const text = emotionTextarea.value.toLowerCase();
+                const trimmedText = text.trim();
+
+                // ✨ Enable/disable AI tool buttons
+                if (trimmedText.length > 5) {
+                    reframeBtn.disabled = false;
+                    articleBtn.disabled = false;
+                } else {
+                    reframeBtn.disabled = true;
+                    articleBtn.disabled = true;
+                }
+                
+                typingTimer = setTimeout(() => {
+                    if (trimmedText.length > 5) {
+                        analyzeAndRespond(trimmedText);
+                    }
+                }, TYPE_DELAY);
+            });
+
+            moodRadios.forEach(radio => {
+                radio.addEventListener('change', () => {
+                    if (isAiResponding) return;
+                    
+                    const mood = radio.value;
+                    // Map local mood to server's expected format
+                    const emotionKey = mood === 'sad' ? 'sadness' :
+                                         mood === 'anxious' ? 'anxiety' :
+                                         mood === 'angry' ? 'anger' :
+                                         'joy';
+                                         
+                    updateBackground(emotionKey);
+                    saveEmotion(mood); // Save to local storage (original)
+                    
+                    const textForMood = `I'm selecting that I feel ${mood}.`;
+                    // Update textarea to reflect selection and enable buttons
+                    emotionTextarea.value = textForMood;
+                    reframeBtn.disabled = false;
+                    articleBtn.disabled = false;
+                    
+                    analyzeAndRespond(textForMood);
+                });
+            });
+            
+            // ✨ New Button Listeners
+            reframeBtn.addEventListener('click', () => {
+                const text = emotionTextarea.value.trim();
+                if (text.length > 5 && !isAiResponding) {
+                    handleReframe(text);
+                }
+            });
+
+            articleBtn.addEventListener('click', () => {
+                const text = emotionTextarea.value.trim();
+                if (text.length > 5 && !isAiResponding) {
+                    handleFindArticle(text);
+                }
+            });
+
+            // --- 4. API & Core Functions ---
+
+            // ✨ NEW: (from server.js)
+            /**
+             * Implements exponential backoff for API calls.
+             * @param {function} apiCallFunction - The async function to call the API.
+             */
+            async function callApiWithBackoff(apiCallFunction, retries = 3, delay = 1000) {
+                try {
+                    return await apiCallFunction();
+                } catch (err) {
+                    if (retries > 0) {
+                        // console.warn(`API call failed. Retrying in ${delay}ms...`);
+                        await new Promise(res => setTimeout(res, delay));
+                        return callApiWithBackoff(apiCallFunction, retries - 1, delay * 2);
+                    } else {
+                        console.error("Gemini API call failed after all retries:", err);
+                        throw err; // Re-throw the error
+                    }
+                }
+            }
+            
+            // ✨ NEW & DEBUGGED: (from server.js)
+            /**
+             * Calls the Gemini API for a standard text response.
+             * @param {string} systemPrompt - The system instruction.
+             * @param {string} userQuery - The user's input.
+             * @param {boolean} enableSearch - Whether to enable Google Search grounding.
+             * @returns {Promise<{text: string, sources: Array}>} - The generated text and any grounding sources.
+             */
+            async function callGeminiApi(systemPrompt, userQuery, enableSearch = false) {
+                // DEV-MOCK: If running locally (file:// or localhost), return canned responses so UI can be tested offline.
+                if (DEV_MOCK) {
+                    const l = (userQuery || '').toLowerCase();
+                    let dominant = 'joy';
+                    if (l.includes('sad') || l.includes('depress')) dominant = 'sadness';
+                    else if (l.includes('stress') || l.includes('stressed') || l.includes('overwhelm') || l.includes('overwhelmed')) dominant = 'stress';
+                    else if (l.includes('anx') || l.includes('nervous')) dominant = 'anxiety';
+                    else if (l.includes('angry') || l.includes('mad')) dominant = 'anger';
+                    else if (l.includes('alone') || l.includes('lonely')) dominant = 'loneliness';
+
+                    // If the caller requested a search-grounded response, return a formatted article-like string
+                    if (enableSearch) {
+                        const articleText = `Title: How to cope with ${dominant}\nSummary: Practical, evidence-informed tips for managing ${dominant} in daily life.\nSource: https://example.com/article-about-${dominant}`;
+                        const sources = [{ uri: `https://example.com/article-about-${dominant}`, title: `Example - ${dominant}` }];
+                        return Promise.resolve({ text: articleText, sources });
+                    }
+
+                    const text = `I hear you. It sounds like you're feeling ${dominant}. I'm here to listen — would you like to tell me more?`;
+                    const sources = [];
+                    return Promise.resolve({ text, sources });
+                }
+
+                // Otherwise, call the server-side AI endpoint (Netlify function) and return its result structure
+                const payload = { type: 'text', systemPrompt, userQuery, enableSearch };
+
+                const apiCall = async () => {
+                    const response = await fetch(AI_ENDPOINT, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) {
+                        const errorBody = await response.text();
+                        console.error("AI endpoint Error Body:", errorBody);
+                        throw new Error(`API Error: ${response.statusText}`);
+                    }
+                    const result = await response.json();
+                    // Expected result: { text: string, sources: Array }
+                    return { text: result.text || result.__raw || '', sources: result.sources || [] };
+                };
+
+                return callApiWithBackoff(apiCall);
+            }
+            
+            // ✨ NEW: (from server.js)
+            /**
+             * Calls the Gemini API for a structured JSON response.
+             * @param {string} systemPrompt - The system instruction.
+             * @param {string} userQuery - The user's input.
+             * @param {object} jsonSchema - The JSON schema for the response.
+             * @returns {Promise<object>} - The generated JSON object.
+             */
+            async function callGeminiJsonApi(systemPrompt, userQuery, jsonSchema) {
+                // DEV-MOCK: If running locally (file:// or localhost), return a small JSON object matching the expected schema
+                if (DEV_MOCK) {
+                    const l = (userQuery || '').toLowerCase();
+                    const scores = { sadness: 0, anxiety: 0, anger: 0, loneliness: 0, stress: 0, joy: 0 };
+                    let dominant = 'joy';
+                    if (l.includes('sad') || l.includes('depress')) { scores.sadness = 8; dominant = 'sadness'; }
+                    else if (l.includes('stress') || l.includes('stressed') || l.includes('overwhelm') || l.includes('overwhelmed')) { scores.stress = 8; scores.anxiety = 5; dominant = 'stress'; }
+                    else if (l.includes('anx') || l.includes('nervous')) { scores.anxiety = 8; dominant = 'anxiety'; }
+                    else if (l.includes('angry') || l.includes('mad')) { scores.anger = 8; dominant = 'anger'; }
+                    else if (l.includes('alone') || l.includes('lonely')) { scores.loneliness = 8; dominant = 'loneliness'; }
+                    else if (l.includes('happy') || l.includes('great') || l.includes('good')) { scores.joy = 8; dominant = 'joy'; }
+                    else { scores.stress = 4; scores.sadness = 2; dominant = 'stress'; }
+
+                    return Promise.resolve({ scores, dominantEmotion: dominant });
+                }
+
+                // Otherwise call server-side endpoint and request a JSON response
+                const payload = { type: 'json', systemPrompt, userQuery, jsonSchema };
+
+                const apiCall = async () => {
+                    const response = await fetch(AI_ENDPOINT, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) {
+                        const errorBody = await response.text();
+                        console.error("AI endpoint Error Body:", errorBody);
+                        throw new Error(`API Error: ${response.statusText}`);
+                    }
+                    const result = await response.json();
+                    // If the function returned a parseError wrapper, surface the raw text
+                    if (result.parseError && result.__raw) {
+                        console.warn('AI returned unparsable JSON; returning raw text in __raw');
+                        return { scores: result.scores || {}, dominantEmotion: result.dominantEmotion || null, __raw: result.__raw };
+                    }
+                    return result;
+                };
+
+                return callApiWithBackoff(apiCall);
+            }
+
+            /**
+             * ✨ REWRITTEN: Analyzes text, gets a response, and displays it. (Main flow)
+             * @param {string} text - The user's input text.
+             */
+            async function analyzeAndRespond(text) {
+                if (isAiResponding) return;
+                isAiResponding = true;
+                
+                // 1. Show typing indicator
+                aiResponseDisplay.innerHTML = ''; // Use innerHTML to clear article
+                suggestionsContainer.innerHTML = '';
+                typingIndicator.style.display = 'flex';
+
+                try {
+                    // --- Call 1: Analyze Emotions (Directly to Gemini) ---
+                    const analysisSystemPrompt = "You are an expert emotion classifier. Analyze the user's text and provide scores from 0 (not present) to 10 (very strong) for sadness, anxiety, anger, loneliness, stress, and joy. Also, identify the single dominant emotion from that list.";
+                    const analysisSchema = {
+                        type: "OBJECT",
+                        properties: {
+                            scores: {
+                                type: "OBJECT",
+                                properties: {
+                                    "sadness": { "type": "NUMBER", "description": "Score 0-10" },
+                                    "anxiety": { "type": "NUMBER", "description": "Score 0-10" },
+                                    "anger": { "type": "NUMBER", "description": "Score 0-10" },
+                                    "loneliness": { "type": "NUMBER", "description": "Score 0-10" },
+                                    "stress": { "type": "NUMBER", "description": "Score 0-10" },
+                                    "joy": { "type": "NUMBER", "description": "Score 0-10" }
+                                }
+                            },
+                            "dominantEmotion": { 
+                                "type": "STRING",
+                                "description": "The single dominant emotion (e.g., 'sadness', 'anxiety')"
+                            }
+                        },
+                        required: ["scores", "dominantEmotion"]
+                    };
+                    
+                    const analysisData = await callGeminiJsonApi(analysisSystemPrompt, text, analysisSchema);
+                    let emotions = analysisData; // The whole object is what we need
+
+                    // If analysis failed to return a structured dominantEmotion, fall back to a keyword heuristic
+                    if (!emotions || !emotions.dominantEmotion) {
+                        // attempt to derive from the user's text
+                        const ltx = (text || '').toLowerCase();
+                        let derived = 'joy';
+                        if (ltx.includes('sad') || ltx.includes('depress') || ltx.includes("i'm sad")) derived = 'sadness';
+                        else if (ltx.includes('stress') || ltx.includes('stressed') || ltx.includes('overwhelm') || ltx.includes('overwhelmed')) derived = 'stress';
+                        else if (ltx.includes('anx') || ltx.includes('nervous') || ltx.includes('worried')) derived = 'anxiety';
+                        else if (ltx.includes('angry') || ltx.includes('mad')) derived = 'anger';
+                        else if (ltx.includes('alone') || ltx.includes('lonely')) derived = 'loneliness';
+
+                        emotions = emotions || {};
+                        emotions.dominantEmotion = derived;
+                        // simple scores fallback
+                        emotions.scores = emotions.scores || { sadness: 0, anxiety: 0, anger: 0, loneliness: 0, stress: 0, joy: 0 };
+                        emotions.scores[derived === 'joy' ? 'joy' : derived] = 8;
+                    }
+
+                    // Update background based on dominant emotion
+                    updateBackground(emotions.dominantEmotion);
+                    updateUserPatterns(userId, emotions);
+
+
+                    // --- Call 2: Get Empathetic Response (Directly to Gemini) ---
+                    const { dominantEmotion } = emotions;
+                    const responseSystemPrompt = `You are an AI emotional support companion. Your tone is warm, validating, and non-judgmental. The user is feeling ${dominantEmotion}. Their text is: "${text}". 
+1. Acknowledge their specific feelings.
+2. Validate that their feelings are understandable.
+3. Ask a gentle, open-ended question to encourage them to share more.
+Keep your response to 2-3 sentences. Do not give advice.`;
+
+                    // === DEBUGGING FIX: START ===
+                    // Destructure the {text, sources} object. We only need text here.
+                    const { text: responseText } = await callGeminiApi(responseSystemPrompt, text);
+                    // === DEBUGGING FIX: END ===
+                    
+                    const suggestions = getCopingStrategies(emotions); // Call local function
+
+                    // 3. Simulate "thinking"
+                    setTimeout(() => {
+                        typingIndicator.style.display = 'none';
+                        
+                        // 4. Type out the AI response
+                        typeAiResponse(responseText, () => {
+                            isAiResponding = false;
+                            // 5. Display coping strategies
+                            displayCopingSuggestions(suggestions);
+                            // 6. Save to history
+                            saveConversation(text, responseText);
+                        });
+                    }, AI_THINK_TIME);
+
+                } catch (error) {
+                    console.error("Error connecting to AI:", error);
+                    isAiResponding = false;
+                    typingIndicator.style.display = 'none';
+                    aiResponseDisplay.textContent = "I'm having a little trouble connecting right now. Please know I'm still here for you. Take a deep breath, and we can try again in a moment.";
+                }
+            }
+            
+            /**
+             * ✨ REWRITTEN: Handles the "Reframe" button click.
+             * @param {string} text - The user's input text.
+             */
+            async function handleReframe(text) {
+                if (isAiResponding) return;
+                isAiResponding = true;
+                aiResponseDisplay.innerHTML = '';
+                suggestionsContainer.innerHTML = '';
+                typingIndicator.style.display = 'flex';
+                
+                try {
+                    // System prompt from server.js
+                    const systemPrompt = `You are a compassionate cognitive-behavioral therapy (CBT) assistant. The user will provide a negative or stressful thought. 
+1. Validate the feeling behind the thought.
+2. Gently offer 1-2 alternative, more balanced perspectives or interpretations.
+3. Keep it concise, supportive, and frame it as a suggestion, not a fact.
+Example:
+User: "I messed up the presentation. I'm a total failure."
+AI: "It sounds like you're feeling really disappointed about the presentation, and it's tough when we feel we didn't do our best. But does one presentation define your entire worth? Perhaps it's also true that this was a challenging task and it's a learning opportunity, not a final judgment on you."`;
+
+                    // === DEBUGGING FIX: START ===
+                    // Destructure the {text, sources} object. We only need text here.
+                    const { text: response } = await callGeminiApi(systemPrompt, text);
+                    // === DEBUGGING FIX: END ===
+                    
+                    setTimeout(() => {
+                        typingIndicator.style.display = 'none';
+                        typeAiResponse(response, () => {
+                            isAiResponding = false;
+                            saveConversation(text, `(Asked to reframe) ${response}`);
+                        });
+                    }, AI_THINK_TIME);
+                    
+                } catch (error) {
+                    console.error("Error in handleReframe:", error);
+                    isAiResponding = false;
+                    typingIndicator.style.display = 'none';
+                    aiResponseDisplay.textContent = "I'm sorry, I had trouble generating a reframing for that. Let's try again in a moment.";
+                }
+            }
+
+            /**
+             * ✨ REWRITTEN: Handles the "Find Article" button click.
+             * @param {string} text - The user's input text.
+             */
+            async function handleFindArticle(text) {
+                if (isAiResponding) return;
+                isAiResponding = true;
+                aiResponseDisplay.innerHTML = '';
+                suggestionsContainer.innerHTML = '';
+                typingIndicator.style.display = 'flex';
+                
+                try {
+                    // System prompt from server.js
+                    const systemPrompt = `You are a helpful research assistant. The user is feeling: "${text}". 
+Use your search tool to find **one** high-quality, helpful article (e.g., from a psychology magazine, mental health organization, or .edu site) that offers advice or insight on their situation.
+Respond *only* with the article's title, a one-sentence summary, and the URI.
+Format it *exactly* like this:
+Title: [Article Title]
+Summary: [One-sentence summary]
+Source: [URI]`;
+                    const userQuery = `Find an article about what I'm feeling.`; 
+
+                    // === DEBUGGING FIX: START ===
+                    // Call Gemini API directly with search enabled
+                    // This will now return { text, sources }
+                    const { text: articleText, sources } = await callGeminiApi(systemPrompt, userQuery, true); 
+                    // === DEBUGGING FIX: END ===
+                    
+                    setTimeout(() => {
+                        typingIndicator.style.display = 'none';
+                        // === DEBUGGING FIX: START ===
+                        // Use special display function for articles, passing both text and sources
+                        displayArticle(articleText, sources);
+                        // === DEBUGGING FIX: END ===
+                        isAiResponding = false;
+                        saveConversation(text, `(Found article) ${articleText}`);
+                    }, AI_THINK_TIME);
+                    
+                } catch (error) {
+                    console.error("Error in handleFindArticle:", error);
+                    isAiResponding = false;
+                    typingIndicator.style.display = 'none';
+                    aiResponseDisplay.textContent = "I'm sorry, I wasn't able to find an article for that right now. Please try again.";
+                }
+            }
+
+            // ✨ REMOVED: fetchWithRetry(url, options, retries = 3, delay = 1000)
+            // This is no longer needed as we use the new API helpers.
+            
+            /**
+             * Updates the page background color with a smooth transition.
+             * @param {string} emotion - The emotion key from the server.
+             */
+            function updateBackground(emotion) {
+                const colorVar = `--color-bg-${emotion}`;
+                // Check if the color variable exists, otherwise use default
+                const color = getComputedStyle(document.documentElement).getPropertyValue(colorVar);
+                body.style.backgroundColor = color.trim() || emotionBgColors.default;
+            }
+
+            /**
+             * Animates the AI response text one character at a time.
+             */
+            function typeAiResponse(text, onComplete) {
+                let index = 0;
+                aiResponseDisplay.innerHTML = ''; // Clear for typing
+
+                function typeChar() {
+                    if (index < text.length) {
+                        aiResponseDisplay.textContent += text.charAt(index);
+                        index++;
+                        setTimeout(typeChar, CHAR_TYPE_SPEED);
+                    } else {
+                        if (onComplete) onComplete();
+                    }
+                }
+                typeChar();
+            }
+            
+            /**
+             * ✨ NEW & DEBUGGED: Displays the formatted article response.
+             * @param {string} articleText - The structured text from the API.
+             * @param {Array} sources - The array of source objects from grounding metadata.
+             */
+            function displayArticle(articleText, sources) {
+                try {
+                    // First, try to get the primary source from metadata
+                    const primarySource = (sources && sources.length > 0) ? sources[0] : null;
+
+                    // Parse the text for Title and Summary
+                    // Use regex to find lines, making it more robust to missing newlines
+                    const titleMatch = articleText.match(/^Title: (.*)/m);
+                    const summaryMatch = articleText.match(/^Summary: (.*)/m);
+                    
+                    const title = titleMatch ? titleMatch[1] : 'A Helpful Article';
+                    const summary = summaryMatch ? summaryMatch[1] : 'Here is some information that might be helpful.';
+                    
+                    let sourceLink = '';
+                    if (primarySource && primarySource.uri) {
+                        // Use the reliable metadata source
+                        const linkTitle = primarySource.title || new URL(primarySource.uri).hostname;
+                        sourceLink = `<a href="${primarySource.uri}" target="_blank" rel="noopener noreferrer">Read more at ${linkTitle}</a>`;
+                    } else {
+                        // Fallback: try to parse the source from the text, just in case
+                        const sourceMatch = articleText.match(/^Source: (.*)/m);
+                        const sourceFromText = sourceMatch ? sourceMatch[1] : null;
+
+                        if (sourceFromText) {
+                            try {
+                                sourceLink = `<a href="${sourceFromText}" target="_blank" rel="noopener noreferrer">Read more at ${new URL(sourceFromText).hostname}</a>`;
+                            } catch (e) {
+                                console.warn("Could not parse source URL from text:", sourceFromText);
+                                sourceLink = `<p>Source: ${sourceFromText}</p>`; // Display as text if URL is invalid
+                            }
+                        }
+                    }
+
+                    aiResponseDisplay.innerHTML = `
+                        <div class="article-response">
+                            <strong>${title}</strong>
+                            <p>${summary}</p>
+                            ${sourceLink}
+                        </div>
+                    `;
+                } catch (e) {
+                    // Fallback if formatting is unexpected
+                    console.error("Failed to parse article:", e);
+                    aiResponseDisplay.textContent = "I found an article, but had trouble formatting it. Here is the text: " + articleText;
+                }
+            }
+
+            /**
+             * Displays coping suggestions below the AI response.
+             */
+            function displayCopingSuggestions(suggestions) {
+                if (!suggestions || suggestions.length === 0) {
+                    suggestionsContainer.innerHTML = '';
+                    return;
+                }
+                
+                let html = '<h4>You might also find this helpful:</h4><ul>';
+                suggestions.forEach(suggestion => {
+                    html += `<li><strong>${suggestion.title}:</strong> ${suggestion.description}</li>`;
+                });
+                html += '</ul>';
+                suggestionsContainer.innerHTML = html;
+            }
+
+            // ✨ NEW: (from server.js)
+            function getCopingStrategies(emotions) {
+                const { dominantEmotion } = emotions;
+                switch (dominantEmotion) {
+                    case 'anxiety':
+                    case 'stress':
+                        return [
+                            { title: "5-4-3-2-1 Grounding", description: "Name 5 things you see, 4 you feel, 3 you hear, 2 you smell, and 1 you taste." },
+                            { title: "Box Breathing", description: "Inhale for 4s, hold for 4s, exhale for 4s, hold for 4s. Repeat." }
+                        ];
+                    case 'sadness':
+                    case 'loneliness':
+                        return [
+                            { title: "Self-Compassion Pause", description: "Place a hand on your heart, acknowledge the pain, and say 'This is a moment of suffering. May I be kind to myself.'" },
+                            { title: "Reach Out", description: "Text a friend or family member, even just to say 'hi'. Connection can help." }
+                        ];
+                    case 'anger':
+                        return [
+                            { title: "Take a Step Back", description: "If possible, physically leave the situation for a few minutes to cool down." },
+                            { title: "Scribble it Out", description: "Grab a piece of paper and just scribble or write out all your angry thoughts, then tear it up." }
+                        ];
+                    default:
+                        return [];
+                }
+            }
+
+            // ✨ NEW: (from server.js, modified)
+            function updateUserPatterns(userId, emotions) {
+                // Note: userId is in scope, but we'll just save to localStorage
+                const { dominantEmotion } = emotions;
+                if (dominantEmotion && dominantEmotion !== 'neutral') {
+                    emotionPatterns[dominantEmotion] = (emotionPatterns[dominantEmotion] || 0) + 1;
+                }
+                try {
+                    localStorage.setItem('emotionPatterns', JSON.stringify(emotionPatterns));
+                } catch(e) {
+                    console.error("Failed to save emotion patterns:", e);
+                }
+            }
+
+            /**
+             * Saves the detected mood to local storage. (Original function)
+             */
+            function saveEmotion(emotion) {
+                try {
+                    let log = JSON.parse(localStorage.getItem(EMOTION_LOG_KEY)) || [];
+                    log.push({ emotion, date: new Date().toISOString() });
+                    if (log.length > 100) {
+                        log = log.slice(log.length - 100);
+                    }
+                    localStorage.setItem(EMOTION_LOG_KEY, JSON.stringify(log));
+                } catch (e) {
+                    console.error("Could not save emotion to local storage:", e);
+                }
+            }
+            
+            /**
+             * Saves the user/ai interaction to conversation history.
+             */
+            function saveConversation(userText, aiText) {
+                conversationHistory.push({ role: 'user', content: userText, date: new Date().toISOString() });
+                conversationHistory.push({ role: 'ai', content: aiText, date: new Date().toISOString() });
+                
+                // Keep history from getting too large
+                if (conversationHistory.length > 50) {
+                    conversationHistory = conversationHistory.slice(-50);
+                }
+                
+                try {
+                    localStorage.setItem('conversationHistory', JSON.stringify(conversationHistory));
+                } catch (e) {
+                    console.error("Could not save conversation to local storage:", e);
+                }
+            }
+            
+            // --- New Styles for Suggestions ---
+            // Inject styles dynamically for the new suggestions container
+            const styleSheet = document.createElement("style");
+            styleSheet.type = "text/css";
+            styleSheet.innerText = `
+                .suggestions-container {
+                    margin-top: 1.5rem;
+                    padding-top: 1.5rem;
+                    border-top: 1px solid #EEE;
+                    animation: fadeIn 0.5s ease-out;
+                }
+                .suggestions-container h4 {
+                    font-size: 1rem;
+                    font-weight: 600;
+                    color: var(--color-secondary);
+                    margin-bottom: 0.75rem;
+                }
+                .suggestions-container ul {
+                    list-style: none;
+                    padding-left: 0;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 0.5rem;
+                }
+                .suggestions-container li {
+                    font-size: 0.95rem;
+                    color: var(--color-text-light);
+                    line-height: 1.5;
+                }
+            `;
+            document.head.appendChild(styleSheet);
+
+        });
+    </script>
+</body>
+</html>
